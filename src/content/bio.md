@@ -15,5 +15,7 @@ Before starting my PhD, I received my Master's degree in Computer Science from t
 
 ## News
 
+- **[11/2026]** New preprint: [*Beyond the Benchmark: Localizing Released Autonomous Driving Models to Real Vehicles*](/publications/2026-released-to-real) (R2R) is on [arXiv](https://arxiv.org/abs/2611.31814), with interactive 3D closed-loop replays on the [project page](https://released-to-real.github.io).
+- **[09/2026]** New preprint: [*When the Score Becomes the Target: Rethinking Metric Validity in Autonomous Driving*](/publications/2026-metric-validity) is on [arXiv](https://arxiv.org/abs/2609.34440).
 - **[02/2026]** Our paper *Mind the Hitch: Dynamic Calibration and Articulated Perception for Autonomous Trucks* has been accepted to **CVPR 2026**!
 - **[01/2026]** Our paper [M³CAD](/m3cad/) has been accepted to **ICRA 2026**!
