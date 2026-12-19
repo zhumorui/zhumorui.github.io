@@ -2,7 +2,7 @@
 title: "When the Score Becomes the Target: Rethinking Metric Validity in Autonomous Driving"
 author: "Morui Zhu, Deyuan Qu, Qi Chen, Kentaro Oguchi, Qing Yang"
 date: "2026-09-28"
-journal: "arXiv preprint arXiv:2609.34440, 2026 (under review)"
+journal: "International Conference on Learning Representations (ICLR), 2027"
 external_url: "https://arxiv.org/abs/2609.34440"
 description: "Do benchmark score gains still reflect real driving improvements once the score becomes the optimization target? Controlled experiments say: not necessarily."
 tags:
