@@ -1,0 +1,34 @@
+---
+const stations = [
+  ['Research', 0,5,36,37], ['Data', 60,5,40,32], ['Chief Scientist', 34,30,30,25],
+  ['Training', 0,48,30,38], ['Simulation', 30,56,38,30], ['Eval', 68,50,32,36],
+] as const;
+---
+<drive-lab>
+  <div class="world">
+    <img src="/images/drive-lab.png" width="1672" height="941" alt="Drive Lab, day 37. Sixteen agents. Research compares models, Data rejects a frame, and Training repairs an overheating server. Simulation and Eval show the same car waiting at a crosswalk." loading="eager" />
+    {stations.map(([place,x,y,w,h],i)=>
+      <button type="button" class="site" style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`} aria-label={place} title={place} aria-haspopup="dialog" data-place={i} data-view={`${x} ${y} ${w} ${h}`}></button>
+    )}
+    <button class="site question" aria-haspopup="dialog" data-place="2" aria-label="Review the Chief Scientist’s question"></button>
+  </div>
+  <div class="hint">Simulated project · Select a building or open a view below.</div>
+  <div class="shortcuts">
+    {['Training curves','Replay','Evaluation'].map((title,i)=><button type="button" data-place={i+3} aria-haspopup="dialog">{title} ↗</button>)}
+    <a href="/images/drive-lab.png" target="_blank" rel="noopener">Full map ↗</a>
+  </div>
+  <dialog aria-labelledby="lab-title">
+    <header>
+      <div class="zoom" aria-hidden="true"><img src="/images/drive-lab.png" width="1672" height="941" alt=""/></div>
+      <div><small>Drive Lab · Simulated data</small><strong id="lab-title"></strong></div>
+      <button class="close" aria-label="Close station">×</button>
+    </header>
+    <nav aria-label="Lab stations">{stations.map(([name],i)=><button data-place={i}>{i===2?'Chief':name}</button>)}</nav>
+    <div class="workspace"></div>
+    <footer>Illustrative data and scripted replays. No live agents or vehicle logs.</footer>
+  </dialog>
+</drive-lab>
+<script>
+  import './lab.css';
+  import './lab.ts';
+</script>

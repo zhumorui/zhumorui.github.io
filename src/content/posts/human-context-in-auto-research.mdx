@@ -1,0 +1,53 @@
+---
+title: "Human Context Has Become a Bottleneck in Auto Research"
+date: "2026-12-25"
+description: "How I’d reduce the amount of context a researcher has to maintain when working with a team of AI agents."
+author: "Morui Zhu"
+tags:
+  - "AI"
+  - "Research"
+  - "AI Agents"
+---
+
+import DriveLab from "../../components/drive-lab/DriveLab.astro";
+
+A single research idea can take quite a few experiments to test. In autonomous driving, for example, I might need to mine difficult cases from driving logs, modify the training code, run ablations and evaluate several checkpoints in closed-loop simulation.
+
+I can split this work among multiple agents. But to make sense of a result, I still need to know which version of the data went into training and whether the evaluation agent used the same settings as last time. With several experiments running in parallel, I end up spending a lot of time reconstructing the context of each run.
+
+Here are a few things I’d do to reduce that burden. I made a small interactive demo using simulated driving data.
+
+<DriveLab />
+
+**1. Replace sequential updates with a visual overview.**
+
+Even with a single agent, I have to read its updates one sentence at a time. If I’m unfamiliar with the terms it uses, I may have to ask a few follow-up questions just to figure out where the project is stuck.
+
+For tracking progress, I prefer a visual interface that lets me check several tasks in parallel. [¹](https://pubmed.ncbi.nlm.nih.gov/36711068/) [²](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf) In the demo, someone is already fixing the server in Training. Eval is waiting for me to decide how to score three timeouts. I can go straight to Eval and look at the replays.
+
+**2. Use one agent as the interface between the research team and me.**
+
+Agents working on the same project can use shorthand. A message like `R02 / S05 / t=5-8s` is enough for another agent to retrieve a clip. I’d still have to look up what those IDs refer to. I’d like one agent to handle that translation in both directions.
+
+For example, I might say the new planner seems too conservative. The agent could compare [Ego Progress (EP)](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md) across runs to find scenes where the car made less progress along its route. Then it could show me the relevant clips. In scene 05 of the demo, the car waits another three seconds after the pedestrian clears its lane.
+
+**3. Organize the agents in a hierarchy.**
+
+I’d put one agent in charge of coordinating the others. [³](https://arxiv.org/abs/2510.02557) [⁴](https://www.anthropic.com/research/multi-agent-research-system) In the demo, I call it the Chief Scientist. It manages five teams, each with a long-running agent that maintains its own context. The evaluation agent, for instance, keeps track of changes to the evaluation protocol over the course of the project. [⁵](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+For a one-off task, such as rescoring the same trajectories with a 14-second timeout, the evaluation agent can use a tool such as Claude Code to [fork its session](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation). The background agent inherits the conversation so far, returns the result and exits. That saves me from explaining the experiment again, and the intermediate logs stay out of the parent session.
+
+As scientific research becomes increasingly automated, I think our **imagination and judgment** will become even more important. It takes imagination to come up with new research questions and judgment to decide which ones are worth pursuing with the time and resources we have.
+
+<details>
+<summary style={{cursor: 'pointer', fontWeight: 600, fontSize: '0.93rem', marginBottom: '0.6rem'}}>References (7)</summary>
+
+1. Jeremy M. Wolfe and Todd S. Horowitz (2017). [Five factors that guide attention in visual search](https://pubmed.ncbi.nlm.nih.gov/36711068/). *Nature Human Behaviour*.
+2. Ben Shneiderman (1996). [The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf). *IEEE Symposium on Visual Languages*.
+3. Charlie Masters et al. (2025). [Orchestrating Human-AI Teams: The Manager Agent as a Unifying Research Challenge](https://arxiv.org/abs/2510.02557). *arXiv preprint*.
+4. Anthropic (2025). [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system).
+5. Anthropic (2025). [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+6. NAVSIM. [Evaluation metrics](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md) and [progress calculation](https://github.com/autonomousvision/navsim/blob/main/navsim/planning/simulation/planner/pdm_planner/scoring/pdm_scorer.py).
+7. Claude Code documentation. [Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation).
+
+</details>
