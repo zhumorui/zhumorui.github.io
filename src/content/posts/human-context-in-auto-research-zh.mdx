@@ -1,0 +1,59 @@
+---
+title: "人类的上下文已经成为 Auto Research 的瓶颈"
+lang: zh-CN
+translation: human-context-in-auto-research
+date: "2026-12-25"
+description: "以自动驾驶为例，聊聊如何在多个 AI agents 协作的过程中，减轻研究者的上下文负担。"
+author: "Morui Zhu"
+tags:
+  - "AI"
+  - "Research"
+  - "AI Agents"
+---
+
+import DriveLab from "../../components/drive-lab/DriveLab.astro";
+
+做一个比较复杂的 research 项目，从有一个想法到最后验证这个想法，往往要做很多实验。以自动驾驶为例，可能需要先从大量的行车记录中筛选出一些模型表现不好的场景，修改训练代码，做消融实验，再把不同的 checkpoint 放到闭环仿真环境里评测。
+
+这些工作可以拆分成很多个子任务，交给多个 agents 去做。但等到评测结果出来，我得知道这个 checkpoint 是用哪一版数据训练的，评测的设置和上一次有没有区别。几个实验同时做，过两天再看结果，光是回忆当时每个实验是怎么做的，就得花不少时间。
+
+这篇随笔想分享一下，如何在多个 agents 协作的过程中，尽可能减轻人类研究者的上下文负担。我以自动驾驶为例，做了一个简单的交互式 demo（数据均为虚构）。
+
+<DriveLab />
+
+**1. 将串行的文字输入尽可能转化为并行的视觉输入。**
+
+即使只和一个 agent 交流，它给我发了一段很长的消息，我也得一句一句地读。碰到一些不熟悉的术语，可能还要来回问几次，才能弄清楚项目到底卡在哪里。
+
+如果只是想了解整个项目的进展，我觉得可以借鉴一下游戏界面的设计。[¹](https://pubmed.ncbi.nlm.nih.gov/36711068/) [²](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf) 比如上图中，左下角训练用的服务器出了问题，已经有人在修了。评测组有三个场景超时了，正等着我决定这几个场景该怎么打分。扫一眼这张图，我就可以直接点进右下角的 Eval 去看回放。
+
+**2. 安排一个 agent 作为人和整个团队交流的接口。**
+
+同一个项目里的 agents 之间有很多约定俗成的代号。比如 `R02 / S05 / t=5-8s`，另一个 agent 拿到这条消息就可以调出对应的视频。我看到这条消息，还得先去查一下 R02 是哪次实验，S05 又是哪个场景。
+
+所以我希望有一个 agent 专门负责双向翻译。比如我说，感觉新模型开车有点保守。它可以让评测组对比一下两次实验的 [Ego Progress（EP）](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md)，筛选出那些在相同时间内新模型沿规划路线走得更短的场景，再把相关的视频片段展示给我。
+
+以 demo 里的第 5 个场景为例，行人已经走出了车辆所在的车道，车又在原地等了 3 秒才起步。
+
+**3. 对 agents 进行层级化管理。**
+
+在这个 demo 里，我安排了一个首席科学家（Chief Scientist）统筹下面五个小组的工作。[³](https://arxiv.org/abs/2510.02557) [⁴](https://www.anthropic.com/research/multi-agent-research-system) 每个组都有一个长期存在的 agent，维护各自独立的上下文。比如负责评测的 agent，需要记得整个项目期间评测标准改过几次，每次为什么改，哪些实验用的是旧的标准。[⁵](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+有些任务做一次就够了，可以临时安排一个 background agent 去做。比如我想看一下，把超时时间从 10 秒延长到 14 秒，用同样的行驶轨迹重新打分，结果会差多少。
+
+以 Claude Code 为例，负责评测的 agent 可以直接从当前会话 [fork 出一个子会话](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation)。这样即使之前已经积累了大量的上下文，也不用从头交代一遍。后台的 agent 做完这次评测，返回结果就可以退出了，中间产生的大量日志也不会占用主会话的上下文窗口。
+
+随着科学研究的自动化程度越来越高，我认为人的**想象力和判断力**在整个科研过程中会变得越来越重要。提出新的研究问题需要想象力，而在时间和资源有限的情况下，决定哪些问题值得花精力去研究，则需要判断力。
+
+<details>
+<summary style={{cursor: 'pointer', fontWeight: 600, fontSize: '0.93rem', marginBottom: '0.6rem'}}>参考文献（7）</summary>
+
+1. Jeremy M. Wolfe and Todd S. Horowitz (2017). [Five factors that guide attention in visual search](https://pubmed.ncbi.nlm.nih.gov/36711068/). *Nature Human Behaviour*.
+2. Ben Shneiderman (1996). [The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations](https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf). *IEEE Symposium on Visual Languages*.
+3. Charlie Masters et al. (2025). [Orchestrating Human-AI Teams: The Manager Agent as a Unifying Research Challenge](https://arxiv.org/abs/2510.02557). *arXiv preprint*.
+4. Anthropic (2025). [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system).
+5. Anthropic (2025). [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+6. NAVSIM. [Evaluation metrics](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md) and [progress calculation](https://github.com/autonomousvision/navsim/blob/main/navsim/planning/simulation/planner/pdm_planner/scoring/pdm_scorer.py).
+7. Claude Code documentation. [Fork the current conversation](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation).
+
+</details>

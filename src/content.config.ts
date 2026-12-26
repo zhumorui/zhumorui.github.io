@@ -33,6 +33,8 @@ const posts = defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
     schema: z.object({
         title: z.string(),
+        lang: z.enum(["en", "zh-CN"]).optional(),
+        translation: z.string().optional(),
         date: z.string().optional(),
         description: z.string().optional(),
         author: z.string().optional(),

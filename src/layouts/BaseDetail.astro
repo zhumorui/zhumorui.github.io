@@ -31,11 +31,23 @@ if (detail.extraInput) {
 
 const description = entry.data.description || detail.description || SITE.desc;
 const ogImage = entry.data.image || SITE.ogImage;
+const translation = collection === "posts" && entry.data.translation
+    ? await getEntry("posts", entry.data.translation)
+    : undefined;
+const alternate = translation?.data.lang
+    ? { lang: translation.data.lang, href: `/posts/${translation.id}/` }
+    : undefined;
 ---
 
-<BaseLayout title={detail.title} description={description} ogImage={ogImage} ogType="article">
+<BaseLayout title={detail.title} description={description} ogImage={ogImage} ogType="article"
+    lang={entry.data.lang} alternate={alternate}>
     <div class="flex justify-between items-center mb-4">
         <BackLink href={detail.backHref} label={collection} />
+        {alternate && (
+            <a href={alternate.href} lang={alternate.lang} hreflang={alternate.lang} class="link text-sm">
+                {alternate.lang === "zh-CN" ? "中文版" : "English"}
+            </a>
+        )}
         {detail.externalUrl && (
             <a href={detail.externalUrl} target="_blank" rel="noopener noreferrer" class="link">
                 View external

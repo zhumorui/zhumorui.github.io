@@ -21,6 +21,8 @@ const themeDark = THEMES[themeDarkKey] || THEMES.dark_default;
 
 interface Props {
     title: string;
+    lang?: string;
+    alternate?: { lang: string; href: string };
     description?: string;
     ogImage?: string;
     ogType?: "website" | "article";
@@ -29,7 +31,9 @@ interface Props {
 
 const { 
     title, 
-    description = SITE.desc, 
+    lang = SITE.lang,
+    alternate,
+    description = SITE.desc,
     ogImage = SITE.ogImage,
     ogType = "website",
     robots = "index, follow"
@@ -48,7 +52,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={lang}>
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width" />
@@ -99,6 +103,12 @@ const jsonLd = {
 
         <!-- Canonical URL -->
         <link rel="canonical" href={canonicalURL} />
+        {alternate && (
+            <>
+                <link rel="alternate" hreflang={lang} href={canonicalURL} />
+                <link rel="alternate" hreflang={alternate.lang} href={new URL(alternate.href, canonicalURL)} />
+            </>
+        )}
 
         <!-- General Meta Tags -->
         <title>{title} | {SITE.title}</title>
